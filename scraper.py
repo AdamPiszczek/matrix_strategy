@@ -12,7 +12,7 @@ def get_city_config():
     """Get city configuration from environment variables"""
     city = os.getenv("CITY", "warszawa")
     pages = int(os.getenv("PAGES", "12"))
-    delay = float(os.getenv("DELAY", "1"))
+    delay = float(os.getenv("DELAY", "0.001"))
     output_dir = os.getenv("OUTPUT_DIR", "/data")
 
     return {"city": city, "pages": pages, "delay": delay, "output_dir": output_dir}
