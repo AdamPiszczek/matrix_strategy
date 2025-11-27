@@ -1,0 +1,94 @@
+name: Weekly Scraper
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run-scraper:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - city: lodz
+            pages: 8
+          - city: krakow
+            pages: 10
+          # --- NEW CITIES ---
+          - city: wroclaw
+            pages: 12
+          - city: gdansk
+            pages: 10
+          - city: sopot
+            pages: 6
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install requests beautifulsoup4
+          # Jeśli masz requirements.txt, odkomentuj poniższą linię:
+          # if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Run scraper for ${{ matrix.city }}
+        env:
+          CITY: ${{ matrix.city }}
+          PAGES: ${{ matrix.pages }}
+          OUTPUT_DIR: 'data'
+          DELAY: 1
+        run: python scraper.py
+
+      - name: Upload scraped data
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-${{ matrix.city }}
+          path: data/adresowo_offers_${{ matrix.city }}.csv
+          retention-days: 1
+
+  commit-changes:
+    runs-on: ubuntu-latest
+    needs: run-scraper
+    permissions:
+      contents: write
+    if: always()
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: data-*
+          merge-multiple: false
+          path: artifacts
+
+      - name: Move artifacts to data directory
+        run: |
+          mkdir -p data
+          find artifacts -name "*.csv" -exec cp {} data/ \;
+
+      - name: Commit and push all changes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          
+          git add -f data/*.csv
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update scraped data for all cities [$(date +'%Y-%m-%d %H:%M:%S')]"
+            git push origin main
+          fi
