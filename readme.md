@@ -1,95 +1,94 @@
+# **TASK: Extending the Weekly Scraper workflow with new cities**
 
-# **ZADANIE: Rozszerzenie workflowu Weekly Scraper o nowe miasta**
+## **Task Objective**
 
-## **Cel zadania**
+The objective of the task is:
 
-Celem zadania jest: 
+1. Understand the **matrix strategy** mechanism in GitHub Actions, available from https://github.com/marcin119a/ci_cd_demo/blob/main/.github/workflows/scraper.yml
+2. Extend the existing **Weekly Scraper** pipeline
+3. Add new cities to the data scraping process
+4. Run the workflow and verify the automatic saving of results.
 
-1. zrozumienie mechanizmu **matrix strategy** w GitHub Actions, dostępnego z https://github.com/marcin119a/ci_cd_demo/blob/main/.github/workflows/scraper.yml
-2. rozszerzenie istniejącego pipeline’u **Weekly Scraper**,
-3. dodanie nowych miast do procesu scrapowania danych,
-4. uruchomienie workflowu i weryfikacja automatycznego zapisu wyników.
-
-Zadanie symuluje pracę z prawdziwym **Data Engineering Pipelin’em**.
+This task simulates working with a real **Data Engineering Pipeline**.
 
 ---
 
-# **Punkt wyjścia – dany workflow**
+# **Starting point – given workflow**
 
-Dysponujesz takim workflowem:
+You have the following workflow:
 
 ```yaml
 name: Weekly Scraper
 
 on:
-  workflow_dispatch:
+workflow_dispatch:
 
 jobs:
-  run-scraper:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - city: lodz
-            pages: 8
-          - city: krakow
-            pages: 10
+run-scraper:
+runs-on: ubuntu-latest
+strategy:
+fail-fast: false
+matrix:
+include:
+- city: Lodz
+pages: 8
+- city: Krakow
+pages: 10
 ```
 
 Workflow:
 
-* uruchamia scraper dla miast z matrix strategy,
-* generuje pliki CSV,
-* zapisuje je jako artifacts,
-* a następnie w jobie `commit-changes` commit’uje nowe dane do repozytorium.
+* runs the scraper for cities from the matrix strategy,
+* generates CSV files,
+* saves them as artifacts,
+* and then commits the new data to the repository in the `commit-changes` job.
 
----
+--
 
-# **Twoje zadanie**
+# **Your task**
 
-## **1. Dodaj trzy nowe miasta do workflowu**
+## **1. Add three new cities to the workflow**
 
-Rozszerz sekcję:
+Expand the section:
 
 ```yaml
 matrix:
-  include:
-    - city: lodz
-      pages: 8
-    - city: krakow
-      pages: 10
+include:
+- city: lodz
+pages: 8
+- city: krakow
+pages: 10
 ```
 
-O **następujące miasta:**
+The following cities:**
 
 * `wroclaw`
 * `gdansk`
 * `sopot`
 
-Każde miasto musi mieć określoną liczbę stron do scrapowania:
+Each city must have a specific number of pages to scrape:
 
-Przykład:
+Example:
 
 ```yaml
 - city: wroclaw
-  pages: 12
+pages: 12
 
 - city: gdansk
-  pages: 10
+pages: 10
 
 - city: sopot
-  pages: 6
+pages: 6
 ```
 
-Oczekiwany efekt:
-Workflow uruchomi scraper **pięć razy** — po jednym dla każdego miasta.
+Expected result:
+The workflow will run the scraper **five times** — once for each city.
 
 ---
 
-## **2. Upewnij się, że scraper obsługuje nowe miasta**
+## **2. Make sure the scraper supports new cities**
 
-Po wykonaniu zadania workflow powinien wygenerować następujące pliki:
+After executing the task, the workflow should generate the following files:
 
 ```
 data/ogloszenia_lodz.csv
@@ -101,41 +100,41 @@ data/ogloszenia_sopot.csv
 
 ---
 
-## **3. Uruchom workflow ręcznie**
+## **3. Run the workflow manually**
 
-Wejdź w:
+Go to:
 
 **GitHub → Actions → Weekly Scraper → Run workflow**
 
-Oczekiwane zachowania:
+Expected behavior:
 
-* powstanie 5 jobów równoległych (matrix strategy),
-* każdy job wygeneruje artefakt `data-miasto`,
-* job `commit-changes` pobierze pliki i wrzuci je do repo.
+* 5 parallel jobs will be created (matrix strategy),
+* each job will generate the `data-city` artifact,
+* the `commit-changes` job will download the files and upload them to the repo.
 
 ---
 
-## **4. Zweryfikuj wynik w repozytorium**
+## **4. Verify the result in the repository**
 
-Po zakończeniu działania workflowu:
+After the workflow completes:
 
-* powinny pojawić się nowe pliki CSV w katalogu `data/`
-* powinien zostać wykonany commit typu:
+* new CSV files should appear in the `data/` directory
+* a commit like this should be made:
 
 ```
 Update scraped data for all cities [YYYY-MM-DD HH:MM:SS]
 ```
 
-#  BONUS (opcjonalne punkty)
+# BONUS (optional points)
 
-1. Dodaj **walidację**, np. sprawdzenie liczby wierszy w CSV.
-2. Scal wszystkie pliki w jeden `all_offers.csv`.
-3. Zapisuj dane również w osobnym branchu `data-history`.
+1. Add **validation**, e.g., checking the number of rows in the CSV.
+2. Merge all files into a single `all_offers.csv`.
+3. Save the data in a separate `data-history` branch as well.
 
 ---
 
-Jeśli chcesz — mogę na tej bazie przygotować:
+If you want, I can use this as a basis to prepare:
 
-* **slajdy do prezentacji**,
-* **diagram architektury tego pipeline’u**,
-* **wersję tego zadania „dla początkujących” lub „dla zaawansowanych”**.
+* **presentation slides**,
+* **architecture diagram of this pipeline**,
+* **a "beginner" or "advanced" version of this task**.
